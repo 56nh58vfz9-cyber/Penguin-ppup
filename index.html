@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>뿜! 펭귄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>%F0%9F%90%A7</text></svg>">
+<style>
+  :root{
+    --ink:#2E3A4D;
+    --ink-soft:#98A3B5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:#ffffff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+    overflow:hidden;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:manipulation;
+  }
+  .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+  /* ---- 펭귄 버튼 ---- */
+  .stage{
+    position:relative;
+    display:block;
+    appearance:none;-webkit-appearance:none;
+    border:0;background:none;padding:0;margin:0;
+    cursor:pointer;
+    width:min(62vh, 92vw);
+    max-width:600px;
+    outline:none;
+    touch-action:manipulation;              /* iOS 300ms 탭 지연 제거 */
+    -webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  @supports (height: 100dvh){
+    .stage{width:min(62dvh, 92vw)}
+  }
+  .stage:focus-visible{outline:3px dashed #C9D3E3;outline-offset:14px;border-radius:28px}
+
+  .breather{width:100%;transform-origin:50% 100%;animation:breathe 4.4s ease-in-out infinite;will-change:transform}
+  .popper{width:100%;transform-origin:50% 96%}
+  .stage svg{display:block;width:100%;height:auto}
+
+  @keyframes breathe{
+    0%,100%{transform:scale(1,1)}
+    50%    {transform:scale(1.013,.986)}
+  }
+  @keyframes ppum-pop{
+    0%  {transform:scale(1,1) translateY(0)}
+    16% {transform:scale(1.075,.905) translateY(3px)}
+    40% {transform:scale(.945,1.075) translateY(-11px)}
+    62% {transform:scale(1.03,.975) translateY(0)}
+    82% {transform:scale(.995,1.008) translateY(0)}
+    100%{transform:scale(1,1) translateY(0)}
+  }
+  /* 소리 직후 애니메이션이 따라붙도록 딜레이 없이 바로 시작 */
+  .stage.is-pop .popper{animation:ppum-pop .52s cubic-bezier(.34,1.4,.64,1)}
+  .stage.is-pop .breather{animation-play-state:paused}
+
+  /* ---- 눈 깜빡임 ---- */
+  .lids{transform-box:view-box;transform:translateY(-78px)}
+  .stage svg .lids{animation:blink 5.3s ease-in-out infinite}
+  @keyframes blink{
+    0%,90%   {transform:translateY(-78px)}
+    93%,96%  {transform:translateY(0)}
+    100%     {transform:translateY(-78px)}
+  }
+
+  /* ---- 부리 / 날개 반응 ---- */
+  .beak-lower{transform-box:fill-box;transform-origin:50% 0%;transition:transform .13s ease-out}
+  .wing{transform-box:fill-box;transform-origin:50% 8%;transition:transform .2s ease-out}
+  .stage.is-pop .beak-lower{transform:translateY(9px) rotate(3deg)}
+  .stage.is-pop .wing-l{transform:rotate(7deg)}
+  .stage.is-pop .wing-r{transform:rotate(-7deg)}
+
+  /* ---- "뿜!" 말풍선 ---- */
+  .fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  .ppum{
+    position:absolute;left:62%;top:9%;
+    transform:translate(-50%,-50%) rotate(var(--rot,0deg));
+    font-weight:900;
+    font-size:clamp(20px, 5.6vh, 46px);
+    line-height:1;
+    color:var(--ink);
+    background:#fff;
+    border:3px solid var(--ink);
+    border-radius:999px;
+    padding:.22em .66em .28em;
+    white-space:nowrap;
+    letter-spacing:-.02em;
+    box-shadow:0 7px 0 -2px rgba(46,58,77,.13);
+    animation:bubble .92s cubic-bezier(.22,.9,.3,1.3) forwards;
+    will-change:transform,opacity;
+  }
+  .ppum::after{
+    content:"";
+    position:absolute;left:26%;bottom:-9px;
+    width:16px;height:16px;background:#fff;
+    border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);
+    border-bottom-right-radius:4px;
+    transform:rotate(48deg);
+  }
+  @keyframes bubble{
+    0%  {opacity:0;transform:translate(-50%,4%) scale(.3) rotate(var(--rot,0deg))}
+    18% {opacity:1;transform:translate(-50%,-52%) scale(1.13) rotate(var(--rot,0deg))}
+    32% {opacity:1;transform:translate(-50%,-56%) scale(.97) rotate(var(--rot,0deg))}
+    42% {opacity:1;transform:translate(-50%,-55%) scale(1.02) rotate(var(--rot,0deg))}
+    78% {opacity:1;transform:translate(-50%,-64%) scale(1) rotate(var(--rot,0deg))}
+    100%{opacity:0;transform:translate(-50%,-86%) scale(.94) rotate(var(--rot,0deg))}
+  }
+
+  /* ---- 부리에서 터지는 콩알 ---- */
+  .spark{
+    position:absolute;left:50%;top:47%;
+    width:11px;height:11px;border-radius:50%;
+    background:#FFC24A;
+    opacity:0;
+    animation:spark .72s cubic-bezier(.2,.7,.3,1) forwards;
+    will-change:transform,opacity;
+  }
+  @keyframes spark{
+    0%  {opacity:0;transform:translate(-50%,-50%) scale(.2)}
+    22% {opacity:1;transform:translate(-50%,-50%) translate(calc(var(--dx) * .45), calc(var(--dy) * .45)) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-50%) translate(var(--dx), var(--dy)) scale(.35)}
+  }
+
+  /* ---- 안내 문구 ---- */
+  .hint{
+    margin-top:clamp(14px, 2.4vh, 30px);
+    color:var(--ink-soft);
+    font-size:clamp(13px, 1.85vh, 18px);
+    font-weight:700;
+    letter-spacing:-.01em;
+    transition:opacity .5s ease, transform .5s ease;
+    animation:hint-in .9s .5s both;
+  }
+  .hint.gone{opacity:0;transform:translateY(6px)}
+  @keyframes hint-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .noscript{margin:10px 0 0;color:#C0392B;font-size:14px;font-weight:700}
+
+  /* 미리 로드해 두는 <audio> 풀 (화면에는 안 보이게) */
+  .audio-pool{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+
+  @media (prefers-reduced-motion: reduce){
+    .breather{animation:none}
+    .stage svg .lids{animation:none}
+    .stage.is-pop .popper{animation:none}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <button class="stage" id="stage" type="button" aria-label="펭귄. 누르거나 엔터를 누르면 뿜! 소리가 납니다">
+      <div class="breather">
+        <div class="popper">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 470" width="420" height="470" class="penguin-svg">
+  <rect width="420" height="470" fill="#ffffff"/>
+  <defs>
+    <clipPath id="bodyClip"><path d="M 210.0 60.0 C 230.7 60.0 254.7 60.0 272.0 70.0 C 289.3 80.0 306.0 103.0 314.0 120.0 C 322.0 137.0 320.7 155.3 320.0 172.0 C 319.3 188.7 314.7 208.0 310.0 220.0 C 305.3 232.0 293.7 235.0 292.0 244.0 C 290.3 253.0 297.0 263.7 300.0 274.0 C 303.0 284.3 308.0 294.7 310.0 306.0 C 312.0 317.3 314.3 329.0 312.0 342.0 C 309.7 355.0 305.0 372.7 296.0 384.0 C 287.0 395.3 272.3 404.0 258.0 410.0 C 243.7 416.0 226.0 420.0 210.0 420.0 C 194.0 420.0 176.3 416.0 162.0 410.0 C 147.7 404.0 133.0 395.3 124.0 384.0 C 115.0 372.7 110.3 355.0 108.0 342.0 C 105.7 329.0 108.0 317.3 110.0 306.0 C 112.0 294.7 117.0 284.3 120.0 274.0 C 123.0 263.7 129.7 253.0 128.0 244.0 C 126.3 235.0 114.7 232.0 110.0 220.0 C 105.3 208.0 100.7 188.7 100.0 172.0 C 99.3 155.3 98.0 137.0 106.0 120.0 C 114.0 103.0 130.7 80.0 148.0 70.0 C 165.3 60.0 189.3 60.0 210.0 60.0 Z"/></clipPath>
+  </defs>
+  <ellipse cx="210" cy="442" rx="104" ry="11" fill="#E9EEF6"/>
+
+  <!-- 발 -->
+  <g class="feet">
+    <path d="M 158 400 C 132 400 112 411 112 424 C 112 435 126 440 146 437 C 166 434 184 426 184 415 C 184 405 175 400 158 400 Z" fill="#FFB53D"/>
+    <path d="M 262 400 C 288 400 308 411 308 424 C 308 435 294 440 274 437 C 254 434 236 426 236 415 C 236 405 245 400 262 400 Z" fill="#FFB53D"/>
+    <path d="M 135 430 C 138 419 144 410 155 405" fill="none" stroke="#EE9414" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 285 430 C 282 419 276 410 265 405" fill="none" stroke="#EE9414" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- 몸통 -->
+  <path class="wing wing-l" d="M 120.0 266.0 C 115.7 264.7 100.3 281.3 94.0 292.0 C 87.7 302.7 82.7 317.3 82.0 330.0 C 81.3 342.7 86.3 360.7 90.0 368.0 C 93.7 375.3 99.7 378.3 104.0 374.0 C 108.3 369.7 113.3 354.3 116.0 342.0 C 118.7 329.7 119.3 312.7 120.0 300.0 C 120.7 287.3 124.3 267.3 120.0 266.0 Z" fill="#3C4B60"/>
+  <path class="wing wing-r" d="M 300.0 266.0 C 304.3 264.7 319.7 281.3 326.0 292.0 C 332.3 302.7 337.3 317.3 338.0 330.0 C 338.7 342.7 333.7 360.7 330.0 368.0 C 326.3 375.3 320.3 378.3 316.0 374.0 C 311.7 369.7 306.7 354.3 304.0 342.0 C 301.3 329.7 300.7 312.7 300.0 300.0 C 299.3 287.3 295.7 267.3 300.0 266.0 Z" fill="#3C4B60"/>
+  <path d="M 210.0 60.0 C 230.7 60.0 254.7 60.0 272.0 70.0 C 289.3 80.0 306.0 103.0 314.0 120.0 C 322.0 137.0 320.7 155.3 320.0 172.0 C 319.3 188.7 314.7 208.0 310.0 220.0 C 305.3 232.0 293.7 235.0 292.0 244.0 C 290.3 253.0 297.0 263.7 300.0 274.0 C 303.0 284.3 308.0 294.7 310.0 306.0 C 312.0 317.3 314.3 329.0 312.0 342.0 C 309.7 355.0 305.0 372.7 296.0 384.0 C 287.0 395.3 272.3 404.0 258.0 410.0 C 243.7 416.0 226.0 420.0 210.0 420.0 C 194.0 420.0 176.3 416.0 162.0 410.0 C 147.7 404.0 133.0 395.3 124.0 384.0 C 115.0 372.7 110.3 355.0 108.0 342.0 C 105.7 329.0 108.0 317.3 110.0 306.0 C 112.0 294.7 117.0 284.3 120.0 274.0 C 123.0 263.7 129.7 253.0 128.0 244.0 C 126.3 235.0 114.7 232.0 110.0 220.0 C 105.3 208.0 100.7 188.7 100.0 172.0 C 99.3 155.3 98.0 137.0 106.0 120.0 C 114.0 103.0 130.7 80.0 148.0 70.0 C 165.3 60.0 189.3 60.0 210.0 60.0 Z" fill="#2E3A4D"/>
+  <path d="M 210.0 256.0 C 224.7 256.0 242.3 256.0 254.0 264.0 C 265.7 272.0 274.7 289.7 280.0 304.0 C 285.3 318.3 287.3 334.7 286.0 350.0 C 284.7 365.3 284.7 385.3 272.0 396.0 C 259.3 406.7 230.7 414.0 210.0 414.0 C 189.3 414.0 160.7 406.7 148.0 396.0 C 135.3 385.3 135.3 365.3 134.0 350.0 C 132.7 334.7 134.7 318.3 140.0 304.0 C 145.3 289.7 154.3 272.0 166.0 264.0 C 177.7 256.0 195.3 256.0 210.0 256.0 Z" fill="#ffffff"/>
+
+  <!-- 머리 볏 -->
+  <path d="M 205 70 C 197 50 204 32 219 26 C 211 45 215 59 225 68 Z" fill="#2E3A4D"/>
+  <path d="M 222 66 C 221 51 229 40 241 35 C 233 49 233 58 237 66 Z" fill="#2E3A4D"/>
+
+  <!-- 볼터치 -->
+  <ellipse cx="136" cy="230" rx="20" ry="11" fill="#FF8098" opacity="0.72"/>
+  <ellipse cx="284" cy="230" rx="20" ry="11" fill="#FF8098" opacity="0.72"/>
+
+  <!-- 눈 -->
+  <g class="eyes">
+    <ellipse cx="176" cy="182" rx="31" ry="32" fill="#ffffff"/>
+    <ellipse cx="244" cy="182" rx="31" ry="32" fill="#ffffff"/>
+    <ellipse cx="179" cy="187" rx="15.5" ry="16" fill="#2B3444"/>
+    <ellipse cx="247" cy="187" rx="15.5" ry="16" fill="#2B3444"/>
+    <circle cx="185" cy="180" r="5.6" fill="#ffffff"/>
+    <circle cx="253" cy="180" r="5.6" fill="#ffffff"/>
+    <circle cx="173" cy="195" r="2.8" fill="#ffffff" opacity="0.8"/>
+    <circle cx="241" cy="195" r="2.8" fill="#ffffff" opacity="0.8"/>
+  </g>
+
+  <g class="lids" clip-path="url(#bodyClip)">
+    <rect class="lid lid-l" x="136" y="146" width="82" height="76" rx="26" fill="#2E3A4D"/>
+    <rect class="lid lid-r" x="202" y="146" width="82" height="76" rx="26" fill="#2E3A4D"/>
+  </g>
+
+  <!-- 부리 -->
+  <g class="beak">
+    <path class="mouth" d="M 180 236 L 240 236 C 240 246 226 254 210 254 C 194 254 180 246 180 236 Z" fill="#7A2F17"/>
+    <path d="M 210 214 C 230 214 244 224 244 233 C 244 236 242 237 239 237 L 181 237 C 178 237 176 236 176 233 C 176 224 190 214 210 214 Z" fill="#FFC24A"/>
+    <path class="beak-lower" d="M 178 237 L 242 237 C 242 249 228 260 210 260 C 192 260 178 249 178 237 Z" fill="#F2951C"/>
+  </g>
+</svg>
+        </div>
+      </div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+    </button>
+    <p class="hint" id="hint">펭귄을 눌러 봐!</p>
+    <noscript><p class="noscript">이 화면은 자바스크립트가 켜진 브라우저(Safari)에서 열어야 소리가 나요.</p></noscript>
+  </div>
+  <div class="audio-pool" id="audioPool" aria-hidden="true"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var AUDIO_B64 = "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awBzAH4AhwCGAIAAeAB3AHEAaABhAGcAcABwAGcAXgBdAGEAZgBkAF0AVABMAEgASABEAD0APAA/AEMAQgBCAEYASgBJAEcAQQA9ADcAMgAxADUAOgA/AEQASgBPAFQAVwBbAFsAWABVAFQAVgBYAFwAYABhAGAAXQBeAGAAZgBqAGgAYABYAFYAVgBUAEoAQQA6ADoAOgA3ADIALAAqACUAIQAcABoAGwAfABwAEQAJAAgACgAHAAAA9//1//n//v///wAAAwAIAA0ADwARABQAEwAOAAgABQALABIAGQAcAB4AJQArADIANQAxAC0ALQAsACwAKQAoACoALwAvAC8ALwAxADMANAA0ADIAMQAvADAALwArACUAIQAjACUAJAAhACIAKAAsACwAJgAhACIAKAAuAC4AKAAjACEAIAAfAB4AHQAgACUAKAArAC4ALwArACMAHgAfACQAJwAjAB0AHAAgACMAIgAeAB4AIAAjACAAHwAhACUAJAAcABEACgALAA0ADAAIAAgACwAQABAADAAFAAEAAAD///v/9v/z//L/8f/r/+X/5P/m/+f/5v/l/+T/3//Y/9P/0P/N/8f/wv++/73/vf++/73/u/+4/7f/uf+8/7r/sv+r/6T/n/+b/5j/mf+Z/5v/nf+i/6X/pf+i/5z/lv+Q/47/kP+S/5T/lP+U/5b/nP+i/6j/rf+y/7X/t/+0/67/qf+n/6j/qv+r/6//tP+7/8D/w//D/8P/xP/F/8b/yP/K/8z/zv/P/8//0//Y/+D/5v/o/+v/7//1//r//f/7//r/+//+/wEABAAEAAQABQAIAAsADQANAA8AEAAQABEAEwATABEADQAJAAkACgAKAAoACwAPABIAEwATABEADwAOAAwACgAJAAoADgASABIAEQASABUAGAAXABUAFQAYAB0AHgAdABwAGwAcABsAGQAYABgAGgAcABwAGwAaABkAGAAWABQAEwASABEADgALAAcABAACAAAA//8AAAAAAAD///3//f/8//v/+f/5//r/+//9//7//f/8//v/+//6//r/+v/8//3//v/+////AAD//////v/9//3//f/+////AAAAAP/////+//7///////7//f/+//7//f/7//z//f/9//z//P/9//3//P/8//z//P/8//3//v/+//7///8AAAAAAAD/////AAD/////AAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAAAAAAAAAEAAQABAAEAAQABAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+  var POOL_SIZE = 4;
+  var DEDUPE_MS = 900;     // pointerdown으로 울린 뒤 따라오는 click 을 무시하는 시간
+
+  var stage = document.getElementById("stage");
+  var fx = document.getElementById("fx");
+  var hint = document.getElementById("hint");
+  var poolBox = document.getElementById("audioPool");
+
+  var urlApi = window.URL || window.webkitURL;
+  var blobUrl = null;
+  var pool = [];
+  var poolIdx = 0;
+  var poolPrimed = false;
+
+  var ctx = null;
+  var buffer = null;
+  var decoding = false;
+  var warmed = false;
+
+  var live = [];
+  var popTimer = null;
+  var clickWorks = false;
+  var fallbackTimer = null;
+  var fallbackFired = false;
+  var downFiredAt = 0;
+
+  function now() {
+    if (window.performance && window.performance.now) return window.performance.now();
+    return Date.now();
+  }
+
+  /* ================= 소리 ================= */
+
+  function base64ToBytes(b64) {
+    var bin = atob(b64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  // base64 WAV -> Uint8Array -> Blob -> blob URL (한 번만 만든다)
+  function getAudioUrl() {
+    if (blobUrl !== null) return blobUrl || null;
+    blobUrl = "";
+    try {
+      var bytes = base64ToBytes(AUDIO_B64);
+      var blob = new Blob([bytes], { type: "audio/wav" });
+      if (urlApi && urlApi.createObjectURL) blobUrl = urlApi.createObjectURL(blob);
+    } catch (e) {
+      blobUrl = "";
+    }
+    return blobUrl || null;
+  }
+
+  /* ---------- 2순위: 미리 로드된 <audio> 풀 ---------- */
+
+  function buildPool() {
+    if (pool.length) return;
+    var url = getAudioUrl();
+    if (!url || !poolBox) return;
+    for (var i = 0; i < POOL_SIZE; i++) {
+      var a = document.createElement("audio");
+      a.setAttribute("preload", "auto");
+      a.setAttribute("playsinline", "");
+      a.setAttribute("webkit-playsinline", "");
+      a.src = url;
+      a.volume = 0.9;
+      poolBox.appendChild(a);
+      pool.push(a);
+      try { a.load(); } catch (e) {}
+    }
+  }
+
+  // 첫 터치에서 각 엘리먼트를 무음으로 한 번 재생해 잠금을 풀어 둔다
+  function primeOne(a) {
+    try {
+      a.muted = true;
+      var p = a.play();
+      if (p && p.then) {
+        p.then(function () {
+          try { a.pause(); a.currentTime = 0; } catch (e) {}
+          a.muted = false;
+        }, function () {
+          try { a.pause(); } catch (e) {}
+          a.muted = false;
+        });
+      } else {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        a.muted = false;
+      }
+    } catch (e) {
+      try { a.muted = false; } catch (e2) {}
+    }
+  }
+
+  function primePool() {
+    if (poolPrimed) return;
+    poolPrimed = true;
+    for (var i = 0; i < pool.length; i++) primeOne(pool[i]);
+  }
+
+  function playElement() {
+    if (!pool.length) return false;
+    var a = pool[poolIdx];
+    poolIdx = (poolIdx + 1) % pool.length;
+    try { a.pause(); } catch (e) {}
+    try { a.currentTime = 0; } catch (e) {}
+    a.muted = false;
+    a.volume = 0.78 + Math.random() * 0.2;
+    try { a.playbackRate = 0.95 + Math.random() * 0.1; } catch (e) {}
+
+    var p;
+    try { p = a.play(); } catch (e) { return false; }
+    if (p && p.then) {
+      p.then(null, function () { playWebAudio(); });   // 막히면 Web Audio로 한 번 더
+    }
+    return true;
+  }
+
+  /* ---------- 1순위: Web Audio ---------- */
+
+  function ensureCtx() {
+    if (ctx) return ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+    } catch (e) {
+      ctx = null;
+      return null;
+    }
+    decodeBuffer();
+    return ctx;
+  }
+
+  // Web Audio 가 바로 재생할 수 있는 상태인가
+  function webAudioReady() {
+    return !!(ctx && buffer && ctx.state === "running");
+  }
+
+  function decodeBuffer() {
+    if (buffer || decoding || !ctx) return;
+    decoding = true;
+    var ab;
+    try {
+      ab = base64ToBytes(AUDIO_B64).buffer;
+    } catch (e) {
+      decoding = false;
+      return;
+    }
+    function done(b) { buffer = b; decoding = false; }
+    function fail() { decoding = false; }
+    try {
+      var r = ctx.decodeAudioData(ab, done, fail);
+      if (r && r.then) r.then(done, fail);
+    } catch (e) {
+      decoding = false;
+    }
+  }
+
+  // iOS 는 통화/화면잠금 뒤 컨텍스트가 "interrupted" 가 되기도 한다
+  function ctxPaused(c) {
+    return !!c && (c.state === "suspended" || c.state === "interrupted");
+  }
+
+  function resumeCtx(after) {
+    var c = ctx || ensureCtx();
+    if (!c) return;
+    if (ctxPaused(c) && c.resume) {
+      try {
+        var r = c.resume();
+        if (r && r.then) {
+          r.then(function () { if (after) after(); }, function () {});
+        } else if (after) {
+          after();
+        }
+      } catch (e) {
+        if (after) after();
+      }
+      return;
+    }
+    if (after) after();
+  }
+
+  // 그래프를 미리 깨워 두면 첫 start(0) 의 램프업 지연이 사라진다
+  function warmGraph() {
+    if (warmed || !ctx || !buffer || ctx.state !== "running") return;
+    warmed = true;
+    try {
+      var s = ctx.createBufferSource();
+      s.buffer = buffer;
+      var g = ctx.createGain();
+      g.gain.value = 0.0001;
+      s.connect(g);
+      g.connect(ctx.destination);
+      s.start(0, 0, 0.005);
+    } catch (e) {}
+  }
+
+  function startBuffer() {
+    if (!ctx || !buffer) return false;
+    try {
+      var src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = 0.94 + Math.random() * 0.14;   // 클릭마다 살짝 다른 음높이
+
+      var gain = ctx.createGain();
+      gain.gain.value = 0.7 + Math.random() * 0.22;
+
+      var tail = gain;
+      src.connect(gain);
+      if (ctx.createStereoPanner) {
+        var panner = ctx.createStereoPanner();
+        panner.pan.value = (Math.random() * 2 - 1) * 0.18;
+        gain.connect(panner);
+        tail = panner;
+      }
+      tail.connect(ctx.destination);
+      src.start(0);       // 즉시 (예약 지연 0)
+
+      src.onended = function () {
+        try { src.disconnect(); gain.disconnect(); tail.disconnect(); } catch (e) {}
+      };
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function playWebAudio() {
+    var c = ctx || ensureCtx();
+    if (!c) return false;
+
+    var go = function () {
+      warmGraph();
+      if (buffer) { startBuffer(); return; }
+      decodeBuffer();
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        if (buffer) { clearInterval(t); startBuffer(); }
+        else if (tries > 40) clearInterval(t);
+      }, 25);
+    };
+
+    if (ctxPaused(c) && c.resume) {
+      try {
+        var r = c.resume();
+        if (r && r.then) r.then(go, go);
+        else go();
+      } catch (e) {
+        go();
+      }
+      return true;
+    }
+    go();
+    return true;
+  }
+
+  /* ---------- 재생 순서 ---------- */
+
+  function puffSound() {
+    // 1순위: Web Audio — 디코드 완료 + running 이면 지연 없이 바로
+    if (webAudioReady()) { startBuffer(); return; }
+    // 2순위: 아직 잠금/디코드 전 → 미리 로드한 <audio> 풀
+    resumeCtx(warmGraph);
+    if (playElement()) return;
+    // 3순위: Web Audio (resume/디코드 대기 포함)
+    playWebAudio();
+  }
+
+  // 첫 제스처에서 오디오 잠금 해제 (iOS)
+  function unlockAudio() {
+    buildPool();
+    primePool();
+    resumeCtx(warmGraph);   // 다음 탭부터는 webAudioReady() === true
+  }
+
+  /* ================= 화면 반응 ================= */
+
+  function drop(el) {
+    if (!el) return;
+    if (el.parentNode) el.parentNode.removeChild(el);
+    var i = live.indexOf(el);
+    if (i > -1) live.splice(i, 1);
+  }
+
+  function spawnBubble() {
+    var bubble = document.createElement("div");
+    bubble.className = "ppum";
+    bubble.textContent = "뿜!";
+    bubble.style.setProperty("--rot", (Math.random() * 11 - 5.5).toFixed(1) + "deg");
+    fx.appendChild(bubble);
+    live.push(bubble);
+    bubble.addEventListener("animationend", function () { drop(bubble); });
+  }
+
+  function spawnSparks() {
+    var colors = ["#FFC24A", "#FF8FA3", "#8FB7FF", "#FFD98A"];
+    for (var i = 0; i < 6; i++) {
+      var s = document.createElement("i");
+      s.className = "spark";
+      var angle = (-165 + Math.random() * 150) * Math.PI / 180;
+      var dist = 38 + Math.random() * 46;
+      s.style.setProperty("--dx", (Math.cos(angle) * dist).toFixed(0) + "px");
+      s.style.setProperty("--dy", (Math.sin(angle) * dist - 10).toFixed(0) + "px");
+      s.style.background = colors[i % colors.length];
+      s.style.width = s.style.height = (7 + Math.random() * 7).toFixed(0) + "px";
+      s.style.animationDelay = (Math.random() * 50).toFixed(0) + "ms";
+      fx.appendChild(s);
+      live.push(s);
+      s.addEventListener("animationend", function () { drop(this); });
+    }
+  }
+
+  function pop() {
+    stage.classList.remove("is-pop");
+    void stage.offsetWidth;               // 애니메이션 재시작
+    stage.classList.add("is-pop");
+    if (popTimer) clearTimeout(popTimer);
+    popTimer = setTimeout(function () { stage.classList.remove("is-pop"); }, 540);
+
+    spawnBubble();
+    spawnSparks();
+
+    while (live.length > 26) drop(live[0]);
+    if (hint && !hint.classList.contains("gone")) hint.classList.add("gone");
+  }
+
+  // 소리를 먼저, 애니메이션은 그 다음
+  function activate() {
+    puffSound();
+    pop();
+  }
+
+  /* ================= 입력 ================= */
+
+  function pressOff() { stage.classList.remove("is-press"); }
+
+  var HAS_POINTER = !!window.PointerEvent;
+
+  // 손가락이 닿는 순간. 이미 잠금이 풀렸으면 여기서 바로 울린다.
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== undefined && e.button !== 0) return;
+    stage.classList.add("is-press");
+    if (webAudioReady()) {
+      downFiredAt = now();
+      activate();
+      return;
+    }
+    unlockAudio();     // 첫 탭: 잠금 해제만 하고, 소리는 click 에서
+  });
+
+  stage.addEventListener("pointerup", pressOff);
+  stage.addEventListener("pointercancel", pressOff);
+  stage.addEventListener("pointerleave", pressOff);
+  stage.addEventListener("touchcancel", pressOff, { passive: true });
+
+  // pointer 이벤트가 없는 옛 환경 보조 (PointerEvent 가 있는 iOS/사파리에서는 등록하지 않는다
+  //  → pointerdown 과 touchstart 가 한 번의 탭에 둘 다 걸려 두 번 울리는 것을 막는다)
+  if (!HAS_POINTER) {
+    stage.addEventListener("touchstart", function () {
+      stage.classList.add("is-press");
+      if (webAudioReady()) {
+        downFiredAt = now();
+        activate();
+        return;
+      }
+      unlockAudio();
+    }, { passive: true });
+  }
+
+  // click 이 아예 오지 않는 웹뷰용 폴백
+  stage.addEventListener("touchend", function () {
+    pressOff();
+    if (clickWorks) return;
+    if (fallbackTimer) clearTimeout(fallbackTimer);
+    fallbackTimer = setTimeout(function () {
+      fallbackTimer = null;
+      if (downFiredAt && (now() - downFiredAt) < DEDUPE_MS) { downFiredAt = 0; return; }
+      fallbackFired = true;
+      activate();
+    }, 380);
+  }, { passive: true });
+
+  // 첫 탭(아직 suspended)과 키보드(Enter/Space)는 click 에서 재생.
+  // pointerdown 에서 이미 울린 경우 따라오는 click 은 무시한다.
+  stage.addEventListener("click", function () {
+    clickWorks = true;
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    if (downFiredAt && (now() - downFiredAt) < DEDUPE_MS) { downFiredAt = 0; return; }
+    if (fallbackFired) { fallbackFired = false; return; }
+    activate();
+  });
+
+  stage.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  /* ================= 시작 ================= */
+
+  function init() {
+    buildPool();     // 터치 전에 미리 로드
+    ensureCtx();     // 컨텍스트도 미리 만들고 버퍼 디코드 시작
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(init, 0);
+  } else {
+    document.addEventListener("DOMContentLoaded", init);
+  }
+  window.addEventListener("load", function () { buildPool(); });
+})();
+</script>
+</body>
+</html>
